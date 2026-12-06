@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-// /privacy/ is live: the Timeheld Beta Privacy Policy v1.6 (effective October 31, 2026), approved by
+// The archive preserves the Timeheld Beta Privacy Policy v1.6 (effective October 31, 2026), approved by
 // JK for publication with the wording exactly as written. Only the markdown structure was converted.
-const html = readFileSync(new URL('../dist/privacy/index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../dist/privacy/archive/2026-10-31/index.html', import.meta.url), 'utf8');
 const article = html.match(/<article>([\s\S]*)<\/article>/)?.[1] ?? '';
 const policyText = article
   .replace(/<\/?(strong|a)\b[^>]*>/g, '')
@@ -14,14 +14,16 @@ const policyText = article
   .replace(/\s+/g, ' ')
   .trim();
 
-test('privacy page is a live, indexable page, not a redirect', () => {
-  for (const bad of ['noindex', 'http-equiv="refresh"', 'location.replace', '<script', '<iframe', '<form', 'http://']) {
+test('archived privacy page has noindex and no redirect', () => {
+  for (const bad of ['http-equiv="refresh"', 'location.replace', '<script', '<iframe', '<form', 'http://']) {
     assert.ok(!html.includes(bad), bad);
   }
+  assert.match(html, /<meta name="robots" content="noindex">/);
   assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   assert.match(html, /<title>Timeheld Beta Privacy Policy — Timeheld<\/title>/);
   assert.match(html, /<meta name="description" content="[^"]+">/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/timeheld\.app\/privacy\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/timeheld\.app\/privacy\/archive\/2026-10-31\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/timeheld\.app\/privacy\/archive\/2026-10-31\/">/);
 });
 
 test('privacy page uses the placeholder look: black, Inter, green accents, logo at top', () => {
@@ -32,7 +34,7 @@ test('privacy page uses the placeholder look: black, Inter, green accents, logo 
   assert.match(html, /max-width: 720px/);
   assert.match(html, /<main id="main" class="policy">\s*<a class="policy-logo" href="\/"><img src="\/assets\/wordmark-light\.svg"[^>]* alt="Timeheld"><\/a>/);
   // No external requests: the only absolute URL is the canonical link.
-  assert.deepEqual([...html.matchAll(/(?:src|href)="(https?:[^"]*)"/g)].map((m) => m[1]), ['https://timeheld.app/privacy/']);
+  assert.deepEqual([...html.matchAll(/(?:src|href)="(https?:[^"]*)"/g)].map((m) => m[1]), ['https://timeheld.app/privacy/archive/2026-10-31/']);
 });
 
 test('privacy page carries the v1.6 policy, all ten sections, and no draft label', () => {
@@ -70,9 +72,9 @@ test('privacy policy wording is pinned exactly as approved', () => {
   assert.equal(createHash('sha256').update(policyText).digest('hex'), '3b7d658dae5cdc49d9abbcb65e852150aea2006c4ea4431f64be00ca34e80208');
 });
 
-test('privacy page footer links to the website privacy notice', () => {
+test('archived privacy page ends with the shared legal footer', () => {
   const body = html.match(/<body>([\s\S]*)<\/body>/)[1];
-  assert.match(body, /<\/main>\s*<footer class="site-legal"><a href="\/privacy\/website\/">Website privacy<\/a><\/footer>\s*$/);
+  assert.match(body, /<\/main>\s*<footer class="site-legal">.*<\/footer>\s*$/);
   assert.equal((html.match(/<footer\b/g) ?? []).length, 1);
   assert.match(html, /\.site-legal a:focus-visible \{ outline: 2px solid #1ed760;/);
 });

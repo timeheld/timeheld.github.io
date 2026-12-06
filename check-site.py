@@ -8,13 +8,26 @@ preserved=Path(__file__).parent/'preserved'/'full-site'
 preserved_home=preserved/'index.html'
 # Pages hidden behind redirect stubs while the coming-soon placeholder is live.
 STUBS=['downloads/index.html','guide/index.html','releases/index.html','404.html']
-# /privacy/ is live: the approved Timeheld Beta Privacy Policy v1.6 (indexable, no redirect).
-LIVE_PRIVACY='privacy/index.html'
-# /privacy/website/ is live: the approved Timeheld Website Privacy Notice v1.0 (indexable, no redirect, new page).
+# The final policies use PDF redirects with static HTML fallbacks.
+LEGAL_PDFS={
+ '/privacy/':'Timeheld-Privacy-Policy-v2.0-FINAL.pdf',
+ '/terms/':'Timeheld-Terms-of-Use-v1.0-FINAL.pdf',
+ '/fr/privacy/':'Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf',
+ '/fr/terms/':'Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf',
+}
+LEGAL_WRAPPERS=[route.lstrip('/')+'index.html' for route in LEGAL_PDFS]
+ARCHIVED_PRIVACY='privacy/archive/2026-10-31/index.html'
 LIVE_NOTICE='privacy/website/index.html'
-LEGAL_FOOTER='<footer class="site-legal"><a href="/privacy/website/">Website privacy</a></footer>'
+LEGAL_FOOTER=(
+ '<footer class="site-legal"><a href="/privacy/">Privacy Policy</a> '
+ '<a href="/terms/">Terms of Use</a> '
+ '<a href="/fr/privacy/" lang="fr-CA" hreflang="fr-CA">Politique de confidentialité</a> '
+ "<a href=\"/fr/terms/\" lang=\"fr-CA\" hreflang=\"fr-CA\">Conditions d'utilisation</a> "
+ '<a href="/privacy/website/">Website privacy</a></footer>'
+)
+FOOTER_PAGES=['index.html',ARCHIVED_PRIVACY,LIVE_NOTICE]+LEGAL_WRAPPERS
 # Every page whose pre-placeholder original is preserved in preserved/full-site/.
-PRESERVED_PAGES=STUBS+[LIVE_PRIVACY]
+PRESERVED_PAGES=STUBS+['privacy/index.html']
 class Page(HTMLParser):
  def __init__(self): super().__init__(); self.links=[]; self.ids=[]; self.main=0; self.title=0
  def handle_starttag(self,tag,attrs):
@@ -36,6 +49,9 @@ for file in list(root.rglob('*.html'))+list(preserved.rglob('*.html')):
  text=file.read_text(); parsed=Page();parsed.feed(text)
  if parsed.main!=1 or parsed.title!=1:errors.append(f'{file}: missing/duplicate landmarks or title')
  if len(parsed.ids)!=len(set(parsed.ids)):errors.append(f'{file}: duplicate IDs')
+ if not in_preserved and file.relative_to(root).as_posix() in FOOTER_PAGES:
+  if text.count('<footer')!=1 or LEGAL_FOOTER not in text:
+   errors.append(f'{file}: expected exactly one shared legal footer')
  for link in parsed.links:
   u=urlsplit(link)
   if u.scheme or u.netloc:continue
@@ -51,7 +67,7 @@ for file in list(root.rglob('*.html'))+list(preserved.rglob('*.html')):
    p=Page();p.feed(target.read_text())
    if u.fragment not in p.ids:errors.append(f'{file}: missing anchor {link}')
  if re.search(r'href=[\"\'][^\"\']*\.(zip|dmg|pkg)([\"\'?#])',text):errors.append(f'{file}: forbidden app-download link')
-# Coming-soon placeholder at /: logo, "Coming soon", the support mailto, the Instagram line and the Website privacy footer only.
+# Coming-soon placeholder at /: logo, "Coming soon", the support mailto, the Instagram line and the legal footer.
 home=(root/'index.html').read_text()
 if not preserved_home.exists():errors.append('Preserved full homepage missing: preserved/full-site/index.html')
 preserved_privacy=preserved/'privacy'/'index.html'
@@ -63,14 +79,14 @@ for rel in STUBS:
   if need not in stub:errors.append(f'dist/{rel}: redirect stub missing {need}')
  if re.search(r'(?:src|href)="(?!/"|https://timeheld\.app/")[^"]*"',stub):errors.append(f'dist/{rel}: redirect stub must not load resources or link elsewhere')
  if not (preserved/rel).exists():errors.append(f'Preserved original missing: preserved/full-site/{rel}')
-# Live privacy policy: indexable, canonical, no redirect, no scripts or external requests.
-priv=(root/LIVE_PRIVACY).read_text() if (root/LIVE_PRIVACY).exists() else ''
-for need in ['<title>Timeheld Beta Privacy Policy — Timeheld</title>','<link rel="canonical" href="https://timeheld.app/privacy/">','<meta name="description" content="','<h1>Timeheld Beta Privacy Policy</h1>','<dd>1.6</dd>','src="/assets/wordmark-light.svg"',LEGAL_FOOTER]:
- if need not in priv:errors.append(f'dist/{LIVE_PRIVACY}: live policy page missing {need}')
-for bad in ['noindex','http-equiv="refresh"','location.replace','<script','<iframe','<form','http://','Draft','DRAFT']:
- if bad in priv:errors.append(f'dist/{LIVE_PRIVACY}: live policy page must not contain {bad}')
-if re.findall(r'(?:src|href)="(https?://[^"]*)"',priv)!=['https://timeheld.app/privacy/']:errors.append(f'dist/{LIVE_PRIVACY}: only the canonical URL may be absolute')
-if not (preserved/LIVE_PRIVACY).exists():errors.append(f'Preserved original missing: preserved/full-site/{LIVE_PRIVACY}')
+# Archived beta privacy policy: noindex, own canonical URL, no redirects or scripts.
+archive_url='https://timeheld.app/privacy/archive/2026-10-31/'
+priv=(root/ARCHIVED_PRIVACY).read_text() if (root/ARCHIVED_PRIVACY).exists() else ''
+for need in ['<title>Timeheld Beta Privacy Policy — Timeheld</title>',f'<link rel="canonical" href="{archive_url}">',f'<meta property="og:url" content="{archive_url}">','<meta name="robots" content="noindex">','<meta name="description" content="','<h1>Timeheld Beta Privacy Policy</h1>','<dd>1.6</dd>','src="/assets/wordmark-light.svg"']:
+ if need not in priv:errors.append(f'dist/{ARCHIVED_PRIVACY}: archived policy page missing {need}')
+for bad in ['http-equiv="refresh"','location.replace','<script','<iframe','<form','http://','Draft','DRAFT']:
+ if bad in priv:errors.append(f'dist/{ARCHIVED_PRIVACY}: archived policy page must not contain {bad}')
+if re.findall(r'(?:src|href)="(https?://[^"]*)"',priv)!=[archive_url]:errors.append(f'dist/{ARCHIVED_PRIVACY}: only the canonical URL may be absolute')
 # Live website privacy notice: indexable, own canonical, no redirect, no scripts or external requests.
 notice=(root/LIVE_NOTICE).read_text() if (root/LIVE_NOTICE).exists() else ''
 for need in ['<title>Timeheld Website Privacy Notice</title>','<link rel="canonical" href="https://timeheld.app/privacy/website/">','<meta name="description" content="','<h1>Timeheld Website Privacy Notice</h1>','<dd>1.0</dd>','src="/assets/wordmark-light.svg"','<a href="mailto:support@timeheld.app">']:
@@ -78,12 +94,30 @@ for need in ['<title>Timeheld Website Privacy Notice</title>','<link rel="canoni
 for bad in ['noindex','http-equiv="refresh"','location.replace','<script','<iframe','<form','http://','Draft','DRAFT']:
  if bad in notice:errors.append(f'dist/{LIVE_NOTICE}: website notice page must not contain {bad}')
 if re.findall(r'(?:src|href)="(https?://[^"]*)"',notice)!=['https://timeheld.app/privacy/website/']:errors.append(f'dist/{LIVE_NOTICE}: only the canonical URL may be absolute')
+# Check the same PDF targets for HTML wrappers and Cloudflare redirects.
+expected_redirects=[]
+for route,filename in LEGAL_PDFS.items():
+ pdf_url=route+filename
+ pdf=root/pdf_url.lstrip('/')
+ if not pdf.is_file():
+  errors.append(f'{pdf}: missing legal PDF')
+ else:
+  with pdf.open('rb') as source:
+   if source.read(4)!=b'%PDF':errors.append(f'{pdf}: missing PDF signature')
+ wrapper=pdf.with_name('index.html')
+ html=wrapper.read_text() if wrapper.is_file() else ''
+ for need in [f'<meta http-equiv="refresh" content="0; url={pdf_url}">',f'<link rel="canonical" href="https://timeheld.app{pdf_url}">',f'<a href="{pdf_url}">']:
+  if need not in html:errors.append(f'{wrapper}: PDF wrapper missing {need}')
+ expected_redirects.extend([f'{route.rstrip("/")} {pdf_url} 302',f'{route} {pdf_url} 302'])
+redirects=root/'_redirects'
+if not redirects.is_file() or redirects.read_text().splitlines()!=expected_redirects:
+ errors.append('dist/_redirects: expected a 302 to each legal PDF from its route with and without a trailing slash')
 for rel in [p.relative_to(root).as_posix() for p in root.rglob('*.html')]:
- if rel not in STUBS+['index.html',LIVE_PRIVACY,LIVE_NOTICE]:errors.append(f'dist/{rel}: unexpected public page; add it to STUBS or allow it explicitly')
+ if rel not in STUBS+FOOTER_PAGES:errors.append(f'dist/{rel}: unexpected public page; add it to STUBS or allow it explicitly')
 # The one approved external link: the Instagram follow line (new tab, no opener/referrer).
 INSTAGRAM='<a href="https://www.instagram.com/timeheld.app/" target="_blank" rel="noopener noreferrer">'
-if re.findall(r'<a\s[^>]*href="([^"]*)"',home)!=['mailto:support@timeheld.app','https://www.instagram.com/timeheld.app/','/privacy/website/']:errors.append('Placeholder must link only to mailto:support@timeheld.app, the Instagram profile and /privacy/website/')
-if home.count('<footer')!=1 or LEGAL_FOOTER not in home:errors.append('Placeholder must have exactly one footer: '+LEGAL_FOOTER)
+footer_links=re.findall(r'href="([^"]*)"',LEGAL_FOOTER)
+if re.findall(r'<a\s[^>]*href="([^"]*)"',home)!=['mailto:support@timeheld.app','https://www.instagram.com/timeheld.app/',*footer_links]:errors.append('Placeholder must link only to the support mailto, the Instagram profile and the five legal footer URLs in order')
 if home.count(INSTAGRAM)!=1:errors.append('Placeholder Instagram link must be exactly '+INSTAGRAM)
 if re.findall(r'https?://[^"\s<>]*',home)!=['https://www.instagram.com/timeheld.app/']:errors.append('Placeholder may reference only the Instagram profile URL externally')
 for tag in ['<nav','<header','<script','<iframe','<form','http://','<link rel="stylesheet"']:
@@ -94,7 +128,10 @@ for file in list(root.rglob('*'))+list(preserved.rglob('*')):
   for email in set(re.findall(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}',file.read_text(errors='ignore'))):
    if email.lower() not in ALLOWED_EMAILS:errors.append(f'{file}: unapproved email address {email}')
 for file in root.rglob('*'):
- if file.is_file() and file.suffix.lower() in ['.zip','.dmg','.pkg','.mobileprovision','.provisionprofile','.p8','.p12','.pem']:
+ if not file.is_file():continue
+ if file.name.lower().startswith(('app-store','open-decisions')):
+  errors.append(f'Unapproved legal source file: {file}')
+ if file.suffix.lower() in ['.zip','.dmg','.pkg','.mobileprovision','.provisionprofile','.p8','.p12','.pem']:
   errors.append(f'Forbidden distributable or sensitive file: {file}')
 assert not errors, '\n'.join(errors)
-print(f'Passed: {len(list(root.rglob("*.html")))} public pages (placeholder, live privacy policy v1.6, website privacy notice v1.0, {len(STUBS)} redirect stubs) + {len(list(preserved.rglob("*.html")))} preserved pages, all local links/anchors, landmarks, alt text; no app binary downloads, sensitive files or unapproved email addresses.')
+print(f'Passed: {len(list(root.rglob("*.html")))} public pages, {len(LEGAL_PDFS)} legal PDFs and their redirects, {len(list(preserved.rglob("*.html")))} preserved pages, all local links/anchors, landmarks and alt text; no app binary downloads, sensitive files or unapproved email addresses.')
