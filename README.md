@@ -11,21 +11,45 @@ http://127.0.0.1:4318. No dependency installation or build step is required.
 ## Coming-soon placeholder
 
 `/` currently serves a minimal placeholder (`dist/index.html`): the Timeheld logo,
-"Coming soon", a `mailto:support@timeheld.app` link and a "Follow @timeheld.app on
+"Coming soon", a `mailto:support@timeheld.app` link, a "Follow @timeheld.app on
 Instagram for announcements" line (https://www.instagram.com/timeheld.app/, new tab,
-`rel="noopener noreferrer"`, inline SVG glyph), plus a `Website privacy` footer link to
-`/privacy/website/`. Nothing else. The full
+`rel="noopener noreferrer"`, inline SVG glyph), and the shared legal footer. The full
 homepage is preserved unchanged at `preserved/full-site/index.html` (not deployed).
-`/privacy/` is live: the Timeheld Beta Privacy Policy v1.6 (`dist/privacy/index.html`,
-indexable, wording pinned by `tests/privacy-policy.test.mjs`). `/privacy/website/` is live:
-the Timeheld Website Privacy Notice v1.0 (`dist/privacy/website/index.html`, indexable, wording
-pinned by `tests/website-privacy-notice.test.mjs`). The placeholder and `/privacy/` carry a small
-`Website privacy` footer link to it. `/downloads/`, `/guide/`,
+`/downloads/`, `/guide/`,
 `/releases/` and `404.html` are noindex redirect stubs to `/`; their originals (and the old
 privacy page) are preserved unchanged in `preserved/full-site/`.
 Tag `full-site-before-placeholder` marks the pre-placeholder state. See `RESTORE-FULL-SITE.md` to restore at launch.
 The placeholder uses a self-hosted Basic Latin subset of Inter
 (`dist/assets/fonts/`, SIL OFL 1.1, licence alongside). It makes no external requests.
+
+## Legal documents
+
+| URL | PDF |
+| --- | --- |
+| `/privacy/` | Timeheld Privacy Policy v2.0 (English) |
+| `/terms/` | Timeheld Terms of Use v1.0 (English) |
+| `/fr/privacy/` | Politique de confidentialité de Timeheld v2.0 (Canadian French) |
+| `/fr/terms/` | Conditions d'utilisation de Timeheld v1.0 (Canadian French) |
+
+Cloudflare uses `dist/_redirects` to send a 302 to each PDF from its URL with or
+without a trailing slash. Each route also has an `index.html` with immediate meta
+refresh, a canonical link to the PDF and fallback links. The HTML works on other
+static hosts, including the local preview. The Cloudflare build generates
+`dist/_headers` with `Content-Disposition: inline` and `Content-Type: application/pdf`
+for PDFs and detaches the site's Content Security Policy for those files only.
+
+The Timeheld Beta Privacy Policy v1.6, effective October 31, 2026, is archived at
+`/privacy/archive/2026-10-31/` with its approved wording and a `noindex` tag.
+The Timeheld Website Privacy Notice v1.0 remains at `/privacy/website/`.
+The placeholder, archive, website notice and PDF fallback pages share a footer with
+Privacy Policy, Terms of Use, Politique de confidentialité, Conditions d'utilisation
+and Website privacy links, in that order.
+
+To replace a PDF, copy the approved source byte-for-byte into its route directory
+under `dist/`. If the filename changes, update the wrapper's refresh, canonical and
+fallback link, both redirect entries in `dist/_redirects`, and the filename in
+`check-site.py` and `tests/legal-pdfs.test.mjs`. Record the approved source's SHA-256
+in the test and rerun the checks and Cloudflare build.
 
 ## Release status
 

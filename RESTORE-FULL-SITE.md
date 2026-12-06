@@ -1,5 +1,12 @@
 # Restoring the full Timeheld website at launch
 
+> **Update (December 6, 2026):** this file predates the legal documents. `/privacy/`, `/terms/`,
+> `/fr/privacy/` and `/fr/terms/` now lead to the final Timeheld legal PDFs, and the Beta Privacy
+> Policy v1.6 is archived at `/privacy/archive/2026-10-31/`. Wherever this file says `/privacy/` is the
+> beta policy, or tells you to restore or replace `dist/privacy/index.html`, ignore it: keep the legal
+> PDF routes, the archive, `dist/_redirects` and the website privacy notice in place when restoring
+> the full site. See `README.md`.
+
 While the coming-soon placeholder is live, two real pages are public:
 `/` (`dist/index.html`) shows only the Timeheld logo, "Coming soon" and `support@timeheld.app`, and
 `/privacy/` (`dist/privacy/index.html`) is the live, indexable **Timeheld Beta Privacy Policy v1.3**

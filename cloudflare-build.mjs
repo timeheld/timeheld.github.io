@@ -62,7 +62,8 @@ const csp = [
   "font-src 'self'", "connect-src 'self'", "object-src 'none'", "base-uri 'none'",
   "frame-ancestors 'none'", "form-action 'none'", 'upgrade-insecure-requests',
 ].join('; ');
-const headers = `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ${csp}\n`;
+const headers = `/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: ${csp}\n`
+  + `\n/*.pdf\n  Content-Disposition: inline\n  Content-Type: application/pdf\n  ! Content-Security-Policy\n`;
 if (headers.split('\n').some(line => line.length >= 2000)) throw new Error('A Cloudflare header exceeds its line limit.');
 writeFileSync('dist/_headers', headers);
 writeFileSync('wrangler.generated.json', JSON.stringify({
