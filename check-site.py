@@ -1,6 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
+import json
 import re
 root=Path(__file__).parent/'dist'
 errors=[]
@@ -9,23 +10,20 @@ preserved_home=preserved/'index.html'
 # Pages hidden behind redirect stubs while the coming-soon placeholder is live.
 STUBS=['downloads/index.html','guide/index.html','releases/index.html','404.html']
 # The final policies use PDF redirects with static HTML fallbacks.
-LEGAL_PDFS={
- '/privacy/':'Timeheld-Privacy-Policy-v2.0-FINAL.pdf',
- '/terms/':'Timeheld-Terms-of-Use-v1.0-FINAL.pdf',
- '/fr/privacy/':'Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf',
- '/fr/terms/':'Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf',
-}
+legal_documents=json.loads((root.parent/'legal-documents.json').read_text(encoding='utf-8'))
+LEGAL_PDFS={document['permanentUrl']:document['pdf'] for document in legal_documents['documents'] if document.get('pdf')}
 LEGAL_WRAPPERS=[route.lstrip('/')+'index.html' for route in LEGAL_PDFS]
 ARCHIVED_PRIVACY='privacy/archive/2026-10-31/index.html'
 LIVE_NOTICE='privacy/website/index.html'
 LEGAL_FOOTER=(
- '<footer class="site-legal"><a href="/privacy/">Privacy Policy</a> '
+ '<footer class="site-legal"><a href="/legal/">Legal</a> '
+ '<a href="/privacy/">Privacy Policy</a> '
  '<a href="/terms/">Terms of Use</a> '
  '<a href="/fr/privacy/" lang="fr-CA" hreflang="fr-CA">Politique de confidentialité</a> '
  "<a href=\"/fr/terms/\" lang=\"fr-CA\" hreflang=\"fr-CA\">Conditions d'utilisation</a> "
  '<a href="/privacy/website/">Website privacy</a></footer>'
 )
-FOOTER_PAGES=['index.html',ARCHIVED_PRIVACY,LIVE_NOTICE]+LEGAL_WRAPPERS
+FOOTER_PAGES=['index.html','legal/index.html',ARCHIVED_PRIVACY,LIVE_NOTICE]+LEGAL_WRAPPERS
 # Every page whose pre-placeholder original is preserved in preserved/full-site/.
 PRESERVED_PAGES=STUBS+['privacy/index.html']
 class Page(HTMLParser):
@@ -96,15 +94,14 @@ for bad in ['noindex','http-equiv="refresh"','location.replace','<script','<ifra
 if re.findall(r'(?:src|href)="(https?://[^"]*)"',notice)!=['https://timeheld.app/privacy/website/']:errors.append(f'dist/{LIVE_NOTICE}: only the canonical URL may be absolute')
 # Check the same PDF targets for HTML wrappers and Cloudflare redirects.
 expected_redirects=[]
-for route,filename in LEGAL_PDFS.items():
- pdf_url=route+filename
+for route,pdf_url in LEGAL_PDFS.items():
  pdf=root/pdf_url.lstrip('/')
  if not pdf.is_file():
   errors.append(f'{pdf}: missing legal PDF')
  else:
   with pdf.open('rb') as source:
    if source.read(4)!=b'%PDF':errors.append(f'{pdf}: missing PDF signature')
- wrapper=pdf.with_name('index.html')
+ wrapper=root/route.lstrip('/')/'index.html'
  html=wrapper.read_text() if wrapper.is_file() else ''
  for need in [f'<meta http-equiv="refresh" content="0; url={pdf_url}">',f'<link rel="canonical" href="https://timeheld.app{pdf_url}">',f'<a href="{pdf_url}">']:
   if need not in html:errors.append(f'{wrapper}: PDF wrapper missing {need}')
@@ -117,7 +114,7 @@ for rel in [p.relative_to(root).as_posix() for p in root.rglob('*.html')]:
 # The one approved external link: the Instagram follow line (new tab, no opener/referrer).
 INSTAGRAM='<a href="https://www.instagram.com/timeheld.app/" target="_blank" rel="noopener noreferrer">'
 footer_links=re.findall(r'href="([^"]*)"',LEGAL_FOOTER)
-if re.findall(r'<a\s[^>]*href="([^"]*)"',home)!=['mailto:support@timeheld.app','https://www.instagram.com/timeheld.app/',*footer_links]:errors.append('Placeholder must link only to the support mailto, the Instagram profile and the five legal footer URLs in order')
+if re.findall(r'<a\s[^>]*href="([^"]*)"',home)!=['mailto:support@timeheld.app','https://www.instagram.com/timeheld.app/',*footer_links]:errors.append('Placeholder must link only to the support mailto, the Instagram profile and the six legal footer URLs in order, starting with /legal/ in the footer')
 if home.count(INSTAGRAM)!=1:errors.append('Placeholder Instagram link must be exactly '+INSTAGRAM)
 if re.findall(r'https?://[^"\s<>]*',home)!=['https://www.instagram.com/timeheld.app/']:errors.append('Placeholder may reference only the Instagram profile URL externally')
 for tag in ['<nav','<header','<script','<iframe','<form','http://','<link rel="stylesheet"']:

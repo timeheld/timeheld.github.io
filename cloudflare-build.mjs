@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { generate } from './legal-generate.mjs';
 
+generate();
 for (const [command, args] of [
   [process.execPath, ['--check', 'dist/site.js']],
   [process.execPath, ['--test', ...readdirSync('tests').filter(name => name.endsWith('.test.mjs')).sort().map(name => `tests/${name}`)]],

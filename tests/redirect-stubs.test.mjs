@@ -41,6 +41,7 @@ test('public HTML includes only the placeholder, legal pages and redirect stubs'
   const pages = htmlFiles(join(root, 'dist')).map((file) => relative(join(root, 'dist'), file)).sort();
   assert.deepEqual(pages, [
     'index.html',
+    'legal/index.html',
     'privacy/index.html',
     'terms/index.html',
     'fr/privacy/index.html',

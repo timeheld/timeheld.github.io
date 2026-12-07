@@ -24,12 +24,18 @@ The placeholder uses a self-hosted Basic Latin subset of Inter
 
 ## Legal documents
 
-| URL | PDF |
+The **Legal** footer link opens `/legal/`, the permanent hub for current documents
+and previous versions. `legal-documents.json` lists their URLs, versions and effective
+dates. `node legal-generate.mjs` generates `dist/legal/index.html` and `dist/_redirects`
+from that file and updates PDF URLs in the fallback pages as needed. The Cloudflare
+build runs the generator first. Both generated files are kept in `dist/` for buildless preview.
+
+| Permanent URL | PDF |
 | --- | --- |
-| `/privacy/` | Timeheld Privacy Policy v2.0 (English) |
-| `/terms/` | Timeheld Terms of Use v1.0 (English) |
-| `/fr/privacy/` | Politique de confidentialité de Timeheld v2.0 (Canadian French) |
-| `/fr/terms/` | Conditions d'utilisation de Timeheld v1.0 (Canadian French) |
+| `/privacy/` | Timeheld Privacy Policy (English) |
+| `/terms/` | Timeheld Terms of Use (English) |
+| `/fr/privacy/` | Politique de confidentialité de Timeheld (Canadian French) |
+| `/fr/terms/` | Conditions d'utilisation de Timeheld (Canadian French) |
 
 Cloudflare uses `dist/_redirects` to send a 302 to each PDF from its URL with or
 without a trailing slash. Each route also has an `index.html` with immediate meta
@@ -41,15 +47,11 @@ for PDFs and detaches the site's Content Security Policy for those files only.
 The Timeheld Beta Privacy Policy v1.6, effective October 31, 2026, is archived at
 `/privacy/archive/2026-10-31/` with its approved wording and a `noindex` tag.
 The Timeheld Website Privacy Notice v1.0 remains at `/privacy/website/`.
-The placeholder, archive, website notice and PDF fallback pages share a footer with
-Privacy Policy, Terms of Use, Politique de confidentialité, Conditions d'utilisation
-and Website privacy links, in that order.
+The hub, placeholder, archive, website notice and PDF fallback pages share a footer.
+Legal comes first, followed by Privacy Policy, Terms of Use, Politique de
+confidentialité, Conditions d'utilisation and Website privacy.
 
-To replace a PDF, copy the approved source byte-for-byte into its route directory
-under `dist/`. If the filename changes, update the wrapper's refresh, canonical and
-fallback link, both redirect entries in `dist/_redirects`, and the filename in
-`check-site.py` and `tests/legal-pdfs.test.mjs`. Record the approved source's SHA-256
-in the test and rerun the checks and Cloudflare build.
+For version updates, follow the publishing steps in [LEGAL-UPDATES.md](LEGAL-UPDATES.md).
 
 ## Release status
 
