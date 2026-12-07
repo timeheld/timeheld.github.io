@@ -43,7 +43,8 @@ const documents = [
     sibling: '/fr/privacy/',
   },
 ];
-const LEGAL_FOOTER = '<footer class="site-legal"><a href="/privacy/">Privacy Policy</a> '
+const LEGAL_FOOTER = '<footer class="site-legal"><a href="/legal/">Legal</a> '
+  + '<a href="/privacy/">Privacy Policy</a> '
   + '<a href="/terms/">Terms of Use</a> '
   + '<a href="/fr/privacy/" lang="fr-CA" hreflang="fr-CA">Politique de confidentialité</a> '
   + "<a href=\"/fr/terms/\" lang=\"fr-CA\" hreflang=\"fr-CA\">Conditions d'utilisation</a> "
@@ -94,6 +95,7 @@ test('Cloudflare redirects each legal URL to the approved PDF with a 302', () =>
 test('the placeholder and all legal pages share the exact legal footer', () => {
   const pages = [
     '/index.html',
+    '/legal/index.html',
     '/privacy/website/index.html',
     '/privacy/archive/2026-10-31/index.html',
     ...documents.map(({ route }) => `${route}index.html`),

@@ -31,7 +31,7 @@ test('placeholder contains the approved links and makes no external requests', (
     assert.ok(!home.includes(tag), tag);
   }
   assert.deepEqual([...home.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((m) => m[1]), [
-    'mailto:support@timeheld.app', INSTAGRAM_URL, '/privacy/', '/terms/', '/fr/privacy/', '/fr/terms/', '/privacy/website/',
+    'mailto:support@timeheld.app', INSTAGRAM_URL, '/legal/', '/privacy/', '/terms/', '/fr/privacy/', '/fr/terms/', '/privacy/website/',
   ]);
   assert.deepEqual(home.match(/https?:\/\/[^"\s<>]*/g), [INSTAGRAM_URL], 'the Instagram profile is the only external URL');
   assert.match(home, /<title>Timeheld — Coming soon<\/title>/);

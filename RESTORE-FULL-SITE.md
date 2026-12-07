@@ -5,7 +5,7 @@
 > Policy v1.6 is archived at `/privacy/archive/2026-10-31/`. Wherever this file says `/privacy/` is the
 > beta policy, or tells you to restore or replace `dist/privacy/index.html`, ignore it: keep the legal
 > PDF routes, the archive, `dist/_redirects` and the website privacy notice in place when restoring
-> the full site. See `README.md`.
+> the full site. Keep `/legal/` in place as the navigation hub for legal documents. See `README.md`.
 
 While the coming-soon placeholder is live, two real pages are public:
 `/` (`dist/index.html`) shows only the Timeheld logo, "Coming soon" and `support@timeheld.app`, and
