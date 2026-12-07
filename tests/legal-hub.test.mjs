@@ -48,16 +48,19 @@ test('legal hub uses the shared footer and lists all documents at their permanen
   const main = html.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1] ?? '';
   assert.deepEqual(links(main), [
     '/', '/privacy/', '/terms/', '/privacy/website/', '/fr/privacy/', '/fr/terms/',
-    ...archives.map(({ url }) => url), 'mailto:support@timeheld.app',
+    'mailto:support@timeheld.app',
   ]);
-  assert.match(main, /<a href="\/privacy\/archive\/2026-10-31\/">Timeheld Beta Privacy Policy<\/a>/);
+  assert.doesNotMatch(html, /Previous versions/i);
+  assert.doesNotMatch(html, /privacy\/archive/);
+  assert.ok(!links(footer[0]).some((href) => href.includes('/privacy/archive')));
+  assert.equal(archives.length, 1);
+  assert.equal(archives[0].url, '/privacy/archive/2026-10-31/');
   assert.match(main, /<a href="mailto:support@timeheld\.app">support@timeheld\.app<\/a>/);
   assert.match(main, /<h2>English<\/h2>/);
   assert.match(main, /<h2 lang="fr-CA">Français<\/h2>/);
-  assert.match(main, /<h2>Previous versions<\/h2>/);
 
   const entries = [...main.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, entry]) => entry);
-  for (const document of [...documents, websiteNotice, ...archives]) {
+  for (const document of [...documents, websiteNotice]) {
     const url = document.permanentUrl ?? document.url;
     const entry = entries.find(entry => links(entry).includes(url));
     const language = document.lang === 'fr-CA' ? ' lang="fr-CA" hreflang="fr-CA"' : '';

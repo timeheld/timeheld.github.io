@@ -10,7 +10,8 @@ Keep the PDF redirects at `302` so they can point to new versions.
    `effectiveDate` and, for a PDF, `pdf`. Keep `permanentUrl` the same.
 3. Move the previous approved PDF or HTML page to a dated archive path in `dist/`.
    Add its `title`, `version`, `effectiveDate` and `url` under `archives` in the
-   manifest. For an HTML archive, set its own canonical and `noindex` metadata,
+   manifest. Archives stay recorded there and remain reachable at their URLs,
+   but `/legal/` lists only the current documents. For an HTML archive, set its own canonical and `noindex` metadata,
    and add it to the public HTML allowlists in `check-site.py` and
    `tests/redirect-stubs.test.mjs`. Preserve its approved article wording and
    place the new notice at the permanent URL.

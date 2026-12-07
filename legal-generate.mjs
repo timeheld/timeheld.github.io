@@ -23,7 +23,7 @@ function documentList(documents) {
   ).join('\n');
 }
 
-function renderHub({ supportEmail, documents, websiteNotice, archives }) {
+function renderHub({ supportEmail, documents, websiteNotice }) {
   const english = documents.filter(document => document.lang === 'en');
   const french = documents.filter(document => document.lang === 'fr-CA');
   const footerLinks = [...english, ...french, websiteNotice].map(documentLink).join(' ');
@@ -84,12 +84,6 @@ ${documentList([...english, websiteNotice])}
 <h2 lang="fr-CA">Français</h2>
 <ul>
 ${documentList(french)}
-</ul>
-</section>
-<section>
-<h2>Previous versions</h2>
-<ul>
-${documentList(archives)}
 </ul>
 </section>
 <p>Questions? <a href="mailto:${escapeHtml(supportEmail)}">${escapeHtml(supportEmail)}</a></p>
