@@ -53,8 +53,16 @@ test('legal hub uses the shared footer and lists all documents at their permanen
   assert.doesNotMatch(html, /Previous versions/i);
   assert.doesNotMatch(html, /privacy\/archive/);
   assert.ok(!links(footer[0]).some((href) => href.includes('/privacy/archive')));
-  assert.equal(archives.length, 1);
-  assert.equal(archives[0].url, '/privacy/archive/2026-10-31/');
+  assert.deepEqual(archives.map(({ url }) => url), [
+    '/privacy/archive/2026-10-31/',
+    '/privacy/archive/2026-12-06/Timeheld-Privacy-Policy-v2.0-FINAL.pdf',
+    '/terms/archive/2026-12-06/Timeheld-Terms-of-Use-v1.0-FINAL.pdf',
+    '/fr/privacy/archive/2026-12-06/Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf',
+    '/fr/terms/archive/2026-12-06/Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf',
+  ]);
+  // Archives stay recorded in the manifest but are not listed on the hub.
+  for (const { url } of archives) assert.ok(!links(html).includes(url), url);
+  assert.doesNotMatch(html, /archive\//);
   assert.match(main, /<a href="mailto:support@timeheld\.app">support@timeheld\.app<\/a>/);
   assert.match(main, /<h2>English<\/h2>/);
   assert.match(main, /<h2 lang="fr-CA">Français<\/h2>/);

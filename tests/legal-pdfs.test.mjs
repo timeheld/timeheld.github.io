@@ -8,8 +8,8 @@ const read = (path) => readFileSync(new URL(path.slice(1), dist), 'utf8');
 const documents = [
   {
     route: '/privacy/',
-    filename: 'Timeheld-Privacy-Policy-v2.0-FINAL.pdf',
-    sha256: '63594eccd05db58cccb1cd522922fef55339215d6bf9af20d965924d60137061',
+    filename: 'Timeheld-Privacy-Policy-v2.2.pdf',
+    sha256: '75df6c1cf56efcf63eb355239bc42cf717097c4f80b849844b4da10b8c333e67',
     title: 'Timeheld Privacy Policy (PDF)',
     lang: 'en',
     translation: '/fr/privacy/',
@@ -17,8 +17,8 @@ const documents = [
   },
   {
     route: '/terms/',
-    filename: 'Timeheld-Terms-of-Use-v1.0-FINAL.pdf',
-    sha256: '6125f8b514928d22432e751cbae9803a08e3136183c9b313fbfb2ff353192daf',
+    filename: 'Timeheld-Terms-of-Use-v1.2.pdf',
+    sha256: '7c4eca12407db1561b0d62a979e7cb489929470c42bb6ca728f94a4af1bf5072',
     title: 'Timeheld Terms of Use (PDF)',
     lang: 'en',
     translation: '/fr/terms/',
@@ -26,8 +26,8 @@ const documents = [
   },
   {
     route: '/fr/privacy/',
-    filename: 'Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf',
-    sha256: '05bb614def23f049278f0377254b88e05fbf175f4e8ecfbf45a1f04ccc74278d',
+    filename: 'Timeheld-Politique-de-confidentialite-v2.2.pdf',
+    sha256: '379e5c078c4a3779e7b5101fa7180aa5653b7d460095d71d13500013c9656a48',
     title: 'Politique de confidentialité de Timeheld (PDF)',
     lang: 'fr-CA',
     translation: '/privacy/',
@@ -35,8 +35,8 @@ const documents = [
   },
   {
     route: '/fr/terms/',
-    filename: 'Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf',
-    sha256: 'd02a4d5800f845f9ac4caf0e74e8f996eee8245f4793da9ba5a3c6e4e9f47d4b',
+    filename: 'Timeheld-Conditions-d-utilisation-v1.2.pdf',
+    sha256: '84b51811b183800771fbfbae1383dff768037f73722f71f30c6d870bc3548bc2',
     title: "Conditions d'utilisation de Timeheld (PDF)",
     lang: 'fr-CA',
     translation: '/terms/',
