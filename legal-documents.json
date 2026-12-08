@@ -4,33 +4,33 @@
     {
       "permanentUrl": "/privacy/",
       "title": "Privacy Policy",
-      "version": "2.0",
-      "effectiveDate": "December 6, 2026",
-      "pdf": "/privacy/Timeheld-Privacy-Policy-v2.0-FINAL.pdf",
+      "version": "2.2",
+      "effectiveDate": "December 7, 2026",
+      "pdf": "/privacy/Timeheld-Privacy-Policy-v2.2.pdf",
       "lang": "en"
     },
     {
       "permanentUrl": "/terms/",
       "title": "Terms of Use",
-      "version": "1.0",
-      "effectiveDate": "December 6, 2026",
-      "pdf": "/terms/Timeheld-Terms-of-Use-v1.0-FINAL.pdf",
+      "version": "1.2",
+      "effectiveDate": "December 7, 2026",
+      "pdf": "/terms/Timeheld-Terms-of-Use-v1.2.pdf",
       "lang": "en"
     },
     {
       "permanentUrl": "/fr/privacy/",
       "title": "Politique de confidentialité",
-      "version": "2.0",
-      "effectiveDate": "December 6, 2026",
-      "pdf": "/fr/privacy/Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf",
+      "version": "2.2",
+      "effectiveDate": "December 7, 2026",
+      "pdf": "/fr/privacy/Timeheld-Politique-de-confidentialite-v2.2.pdf",
       "lang": "fr-CA"
     },
     {
       "permanentUrl": "/fr/terms/",
       "title": "Conditions d'utilisation",
-      "version": "1.0",
-      "effectiveDate": "December 6, 2026",
-      "pdf": "/fr/terms/Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf",
+      "version": "1.2",
+      "effectiveDate": "December 7, 2026",
+      "pdf": "/fr/terms/Timeheld-Conditions-d-utilisation-v1.2.pdf",
       "lang": "fr-CA"
     }
   ],
@@ -46,6 +46,30 @@
       "title": "Timeheld Beta Privacy Policy",
       "version": "1.6",
       "effectiveDate": "October 31, 2026"
+    },
+    {
+      "url": "/privacy/archive/2026-12-06/Timeheld-Privacy-Policy-v2.0-FINAL.pdf",
+      "title": "Timeheld Privacy Policy",
+      "version": "2.0",
+      "effectiveDate": "December 6, 2026"
+    },
+    {
+      "url": "/terms/archive/2026-12-06/Timeheld-Terms-of-Use-v1.0-FINAL.pdf",
+      "title": "Timeheld Terms of Use",
+      "version": "1.0",
+      "effectiveDate": "December 6, 2026"
+    },
+    {
+      "url": "/fr/privacy/archive/2026-12-06/Timeheld-Politique-de-confidentialite-v2.0-FINAL.pdf",
+      "title": "Politique de confidentialité de Timeheld",
+      "version": "2.0",
+      "effectiveDate": "December 6, 2026"
+    },
+    {
+      "url": "/fr/terms/archive/2026-12-06/Timeheld-Conditions-d-utilisation-v1.0-FINAL.pdf",
+      "title": "Conditions d'utilisation de Timeheld",
+      "version": "1.0",
+      "effectiveDate": "December 6, 2026"
     }
   ]
 }
