@@ -42,7 +42,7 @@ test('legal hub is an indexable, standalone page with the legal-page look', () =
 test('legal hub uses the shared footer and lists all documents at their permanent URLs', () => {
   const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g);
   assert.equal(footer?.length, 1);
-  assert.deepEqual(footer, read('index.html').match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g));
+  assert.deepEqual(footer, read('privacy/website/index.html').match(/<footer\b[^>]*>[\s\S]*?<\/footer>/g));
   assert.equal(links(footer[0])[0], '/legal/');
 
   const main = html.match(/<main id="main">([\s\S]*?)<\/main>/)?.[1] ?? '';

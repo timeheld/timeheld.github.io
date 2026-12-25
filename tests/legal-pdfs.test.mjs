@@ -92,9 +92,8 @@ test('Cloudflare redirects each legal URL to the approved PDF with a 302', () =>
   assert.equal(read('/_redirects'), redirects.join('\n') + '\n');
 });
 
-test('the placeholder and all legal pages share the exact legal footer', () => {
+test('legal pages share the exact legal footer', () => {
   const pages = [
-    '/index.html',
     '/legal/index.html',
     '/privacy/website/index.html',
     '/privacy/archive/2026-10-31/index.html',
@@ -105,4 +104,16 @@ test('the placeholder and all legal pages share the exact legal footer', () => {
     assert.deepEqual(html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi), [LEGAL_FOOTER], page);
     assert.match(html, /\.site-legal a \{[^}]*min-height: 44px;/, page);
   }
+});
+
+test('marketing homepage uses the full-site footer with a legal nav', () => {
+  const html = read('/index.html');
+  const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi);
+  assert.equal(footer?.length, 1);
+  assert.match(footer[0], /footer-legal/);
+  assert.match(footer[0], /href="\/legal\/"/);
+  assert.match(footer[0], /href="\/privacy\/"/);
+  assert.match(footer[0], /href="\/terms\/"/);
+  assert.match(footer[0], /href="\/privacy\/website\/"/);
+  assert.doesNotMatch(footer[0], /site-legal/);
 });
