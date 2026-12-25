@@ -14,9 +14,14 @@ const files = (dir = dist) => readdirSync(dir).flatMap((name) => {
 });
 const textFiles = [...files(), ...files(preserved)].filter((file) => ['.html', '.js', '.mjs', '.css', '.txt', '.webmanifest', '.svg', '.json', '.xml'].includes(extname(file)));
 
-test('preserved full-site page footers link to the support mailto', () => {
-  const pages = files(preserved).filter((file) => file.endsWith('.html') && file !== join(preserved, 'index.html'));
-  assert.equal(pages.length, 5);
+test('marketing page footers link to the support mailto', () => {
+  const pages = [
+    join(dist, 'index.html'),
+    join(dist, 'downloads/index.html'),
+    join(dist, 'guide/index.html'),
+    join(dist, 'releases/index.html'),
+    join(dist, '404.html'),
+  ];
   for (const file of pages) {
     const footer = readFileSync(file, 'utf8').match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
     assert.ok(footer, `${file} has a footer`);

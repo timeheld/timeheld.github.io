@@ -1,76 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
-const home = read('dist/index.html');
-const body = home.match(/<body>([\s\S]*)<\/body>/)[1];
-const INSTAGRAM_URL = 'https://www.instagram.com/timeheld.app/';
-const INSTAGRAM_LINK = `<a href="${INSTAGRAM_URL}" target="_blank" rel="noopener noreferrer">`;
+const APP_STORE = 'https://apps.apple.com/app/timeheld/id6833243365';
 
-test('placeholder shows only the logo, then "Coming soon", the support mailto and the Instagram follow line', () => {
-  const main = body.match(/^\s*<main[^>]*>([\s\S]*)<\/main>\s*<footer class="site-legal">.*<\/footer>\s*$/);
-  assert.ok(main, 'body contains only <main> and the shared legal footer');
-  const elements = [...main[1].matchAll(/<(img|h1|p|a)\b[^>]*>/g)].map((m) => m[0]);
-  assert.equal(elements.length, 6);
-  assert.match(elements[0], /^<img class="placeholder-logo" src="\/assets\/wordmark-light\.svg"[^>]* alt="Timeheld">$/);
-  assert.equal(elements[1], '<h1>');
-  assert.equal(elements[2], '<p class="placeholder-contact">');
-  assert.equal(elements[3], '<a href="mailto:support@timeheld.app">');
-  assert.equal(elements[4], '<p class="placeholder-social">');
-  assert.equal(elements[5], INSTAGRAM_LINK);
-  const text = main[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  assert.equal(text, 'Coming soon support@timeheld.app Follow @timeheld.app on Instagram for announcements');
+test('homepage is the full marketing site, not the coming-soon placeholder', () => {
+  const home = read('dist/index.html');
+  assert.match(home, /<title>Timeheld — Make the time count<\/title>/);
+  assert.doesNotMatch(home, /Coming soon<\/h1>/);
+  assert.doesNotMatch(home, /placeholder-logo/);
+  assert.match(home, /<header class="site-header">/);
+  assert.match(home, /id="browsers"/);
+  assert.match(home, /id="preview"/);
 });
 
-test('placeholder contains the approved links and makes no external requests', () => {
-  assert.equal((home.match(/<footer\b/g) ?? []).length, 1);
-  for (const tag of ['<nav', '<header', '<script', '<iframe', '<form', 'http://']) {
-    assert.ok(!home.includes(tag), tag);
-  }
-  assert.deepEqual([...home.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((m) => m[1]), [
-    'mailto:support@timeheld.app', INSTAGRAM_URL, '/legal/', '/privacy/', '/terms/', '/fr/privacy/', '/fr/terms/', '/privacy/website/',
-  ]);
-  assert.deepEqual(home.match(/https?:\/\/[^"\s<>]*/g), [INSTAGRAM_URL], 'the Instagram profile is the only external URL');
-  assert.match(home, /<title>Timeheld — Coming soon<\/title>/);
-  assert.match(home, /<meta name="description" content="[^"]+">/);
-  assert.match(home, /<link rel="icon" type="image\/png" href="\/assets\/favicon\.png">/);
-  assert.match(home, /background: #000;/);
+test('homepage primary CTA is the official App Store badge for the live iOS app', () => {
+  const home = read('dist/index.html');
+  assert.match(home, new RegExp(`<a class="app-store-badge" href="${APP_STORE}"`));
+  assert.match(home, /src="\/assets\/download-on-the-app-store\.svg"/);
+  assert.match(home, /alt="Download on the App Store \(Timeheld for iPhone\)"/);
+  assert.match(home, /Mac release status/);
+  assert.match(home, /href="\/downloads\/#mac"/);
+  assert.ok(existsSync(new URL('dist/assets/download-on-the-app-store.svg', root)));
 });
 
-test('placeholder assets exist and the logo is the final light lockup for dark backgrounds', () => {
-  for (const path of ['dist/assets/wordmark-light.svg', 'dist/assets/favicon.png', 'dist/assets/fonts/inter-latin-basic.woff2', 'dist/assets/fonts/Inter-LICENSE.txt']) {
-    assert.ok(existsSync(new URL(path, root)), path);
-  }
-  assert.match(read('dist/assets/wordmark-light.svg'), /fill="#F3F4F6"[\s\S]*fill="#1ED760"/);
+test('downloads page exposes live iOS and coming-soon Mac cards', () => {
+  const page = read('dist/downloads/index.html');
+  assert.match(page, /id="ios"/);
+  assert.match(page, /id="mac"/);
+  assert.match(page, /Available now/);
+  assert.match(page, /Coming soon/);
+  assert.match(page, new RegExp(`<a class="app-store-badge" href="${APP_STORE}"`));
+  assert.doesNotMatch(page, /button-unavailable/);
+  assert.doesNotMatch(page, /noindex/);
 });
 
-test('full homepage is preserved byte-for-byte for restore', () => {
-  const sha = createHash('sha256').update(readFileSync(new URL('preserved/full-site/index.html', root))).digest('hex');
-  assert.equal(sha, 'e7ebff1fb21e2781b5bb3307fbe3ce7c84095fce777e0d76f5ced9bf11c337f0');
-});
-
-test('shared full-site assets remain in dist for restore', () => {
-  for (const path of ['dist/site.js', 'dist/styles.css', 'dist/demo-clock.mjs', 'dist/assets/wordmark-dark.svg', 'dist/assets/analytics-preview.png', 'dist/assets/mark.svg']) {
-    assert.ok(existsSync(new URL(path, root)), path);
+test('restored marketing pages are not redirect stubs', () => {
+  for (const path of ['dist/index.html', 'dist/downloads/index.html', 'dist/guide/index.html', 'dist/releases/index.html', 'dist/404.html']) {
+    const html = read(path);
+    assert.doesNotMatch(html, /noindex/);
+    assert.doesNotMatch(html, /http-equiv="refresh"/);
+    assert.doesNotMatch(html, /location\.replace/);
+    assert.match(html, /footer-legal/);
   }
 });
 
-test('Instagram follow line opens the profile in a new tab with noopener noreferrer and loads nothing external', () => {
-  const links = [...home.matchAll(/<a\s([^>]*)>([\s\S]*?)<\/a>/g)].filter((m) => m[1].includes('instagram.com'));
-  assert.equal(links.length, 1);
-  const attrs = Object.fromEntries([...links[0][1].matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
-  assert.deepEqual(attrs, { href: INSTAGRAM_URL, target: '_blank', rel: 'noopener noreferrer' });
-  assert.equal(links[0][2].replace(/<[^>]+>/g, '').trim(), 'Follow @timeheld.app on Instagram for announcements');
-  // Glyph is inline SVG only: decorative, no external image, script, font or tracker.
-  assert.match(links[0][2], /^<svg viewBox="0 0 24 24"[^>]* aria-hidden="true" focusable="false">/);
-  assert.ok(!/<(script|img|image|use|iframe|object|embed|link)\b/i.test(links[0][2]));
-  assert.ok(!/<script\b/i.test(home), 'no script on the placeholder');
-  assert.ok(!/<link\s[^>]*rel="stylesheet"/i.test(home), 'no external stylesheet');
-  for (const m of home.matchAll(/(?:src|href)="([^"]*)"/g)) {
-    assert.ok(m[1].startsWith('/') || m[1].startsWith('mailto:') || m[1] === INSTAGRAM_URL, m[1]);
-  }
-  assert.ok(!/url\(\s*["']?https?:/i.test(home), 'no external CSS resources');
+test('official App Store badge asset is present and looks like Apple SVG artwork', () => {
+  const svg = read('dist/assets/download-on-the-app-store.svg');
+  assert.match(svg, /Download_on_the_App_Store_Badge/);
+  assert.match(svg, /<svg\b/);
+});
+
+test('preserved privacy reference page remains for header/footer markup only', () => {
+  assert.ok(existsSync(new URL('preserved/full-site/privacy/index.html', root)));
+  assert.match(read('preserved/full-site/privacy/index.html'), /<h2 id="contact">Contact<\/h2>/);
 });

@@ -5,8 +5,7 @@ import { join } from 'node:path';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const preserved = new URL('../preserved/full-site/', import.meta.url).pathname;
-// /downloads/ and /guide/ are redirect stubs while the placeholder is live; check the preserved originals.
-const read = (path) => readFileSync(join(preserved, path), 'utf8');
+const read = (path) => readFileSync(join(dist, path), 'utf8');
 const htmlFiles = (dir = dist) => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);
   if (statSync(path).isDirectory()) return htmlFiles(path);
@@ -16,8 +15,6 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('public pages contain no unpacked, temporary or developer-mode install steps', () => {
   const forbidden = [/chrome:\/\/extensions/i, /edge:\/\/extensions/i, /about:debugging/i, /load unpacked/i, /load temporary add-on/i, /developer mode/i, /build\/(chrome|edge|firefox)/i, /invited (mac )?testers/i, /testing preview/i, /preview setup/i];
-  // The archived beta privacy policy says the beta is "only for
-  // invited testers"; that describes eligibility, not install steps, so only that pattern is exempt there.
   const archivedPrivacy = join(dist, 'privacy/archive/2026-10-31/index.html');
   for (const file of [...htmlFiles(), ...htmlFiles(preserved)]) {
     const html = readFileSync(file, 'utf8');
@@ -28,17 +25,20 @@ test('public pages contain no unpacked, temporary or developer-mode install step
   }
 });
 
-test('downloads page lists Chrome, Edge and Firefox as under development and Safari as bundled', () => {
+test('downloads page lists Chrome, Edge and Firefox as under development and Safari as bundled with upcoming Mac', () => {
   const page = text(read('downloads/index.html'));
   for (const browser of ['Google Chrome', 'Microsoft Edge', 'Mozilla Firefox']) {
     assert.match(page, new RegExp(`${browser} Under development`), browser);
   }
-  assert.match(page, /Safari Supported · bundled with the app/);
-  assert.match(read('downloads/index.html'), /<button class="button button-unavailable" type="button" disabled>/);
+  assert.match(page, /Safari Bundled with the upcoming Mac app/);
+  assert.match(page, /Timeheld for iPhone/);
+  assert.match(page, /Coming soon/);
+  assert.match(read('downloads/index.html'), /id="ios"/);
+  assert.match(read('downloads/index.html'), /id="mac"/);
 });
 
-test('preserved full homepage browser cards show Under development for Chrome, Edge and Firefox', () => {
-  const html = readFileSync(new URL('../preserved/full-site/index.html', import.meta.url), 'utf8');
+test('homepage browser cards show Under development for Chrome, Edge and Firefox', () => {
+  const html = read('index.html');
   for (const browser of ['Chrome', 'Edge', 'Firefox']) {
     assert.match(html, new RegExp(`<h3>${browser}</h3><span class="availability development">Under development</span>`), browser);
   }

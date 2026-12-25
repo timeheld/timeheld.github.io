@@ -613,3 +613,169 @@ summary::-webkit-details-marker { display: none; }
   .footer-top > p { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+/* ===== Launch 2026-12-25 + Codex polish ===== */
+.hero { padding-block-start: clamp(36px, 5vw, 64px); }
+.hero-description { margin-block-end: 12px; }
+.hero .platform-note {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.hero-actions-launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.app-store-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 44px;
+  border-radius: 6px;
+  line-height: 0;
+}
+.app-store-badge img {
+  height: 44px;
+  width: auto;
+  display: block;
+}
+.platform-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.closing-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.closing-cta > div:last-child > p { margin: 0 0 4px; font-size: 14px; }
+.downloads-hero { padding-block: clamp(24px, 4vw, 40px) 28px; }
+.downloads-hero .breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 16px;
+}
+.downloads-hero .eyebrow,
+.downloads-hero h1 { margin-bottom: 12px; }
+.downloads-hero h1 { font-size: clamp(40px, 5vw, 60px); }
+.download-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 32px);
+  padding-bottom: clamp(36px, 5vw, 56px);
+}
+.download-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.download-card--live { background: var(--paper); }
+.download-card--coming-soon { background: var(--soft); }
+.download-card h2 {
+  margin: 0 0 16px;
+  font-size: clamp(26px, 3vw, 32px);
+}
+.download-card p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.download-card .download-status {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.download-card--live .download-status { color: var(--forest); }
+.download-card--live .download-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  vertical-align: 0.1em;
+}
+.download-card--coming-soon .download-status { color: var(--muted); }
+.download-card .download-meta { margin: 12px 0 0; font-size: 13px; }
+.download-card .app-store-badge { margin-top: 4px; }
+.download-card .platform-link { margin-top: 8px; }
+.nav-download {
+  min-height: 44px;
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.nav-download:hover { background: var(--soft); color: var(--ink); }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.footer-links a,
+.footer-legal a,
+.footer-bottom > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
+.footer-links a:hover,
+.footer-legal a:hover,
+.footer-bottom > a:hover { color: var(--ink); }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding-block: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.footer-legal a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app-store-badge:focus-visible,
+.platform-link:focus-visible,
+.footer-legal a:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 5px;
+}
+.guide-release-note { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.releases-cta {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  align-items: end;
+  padding-block: 64px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 700px) {
+  .download-layout { grid-template-columns: 1fr; }
+  .releases-cta { flex-direction: column; align-items: flex-start; }
+  .footer-legal { flex-basis: 100%; }
+}
